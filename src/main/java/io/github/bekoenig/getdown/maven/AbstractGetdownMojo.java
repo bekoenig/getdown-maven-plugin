@@ -32,6 +32,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Make deployable Java apps.
@@ -88,6 +89,13 @@ public abstract class AbstractGetdownMojo extends AbstractMojo {
     protected String resourceSetsPath;
 
     /**
+     * Controls when Getdown revalidates resources. Allowed values are
+     * <code>after_update</code> (the default) and <code>always</code>.
+     */
+    @Parameter
+    protected String revalidatePolicy;
+
+    /**
      * Compile class-path elements used to search for the keystore (if kestore
      * location was prefixed by {@code classpath:}).
      *
@@ -97,6 +105,17 @@ public abstract class AbstractGetdownMojo extends AbstractMojo {
     protected List<?> compileClassPath;
 
     protected abstract File getWorkDirectory();
+
+    protected void validateConfiguration() throws MojoExecutionException {
+        if (revalidatePolicy != null) {
+            String normalized = revalidatePolicy.trim().toLowerCase(Locale.ROOT);
+            if (!"always".equals(normalized) && !"after_update".equals(normalized)) {
+                throw new MojoExecutionException("Invalid <revalidatePolicy> '" + revalidatePolicy
+                        + "'. Allowed values are 'always' and 'after_update'.");
+            }
+            revalidatePolicy = normalized;
+        }
+    }
 
     protected void initSign() throws MojoExecutionException {
         if (sign != null) {
@@ -165,6 +184,12 @@ public abstract class AbstractGetdownMojo extends AbstractMojo {
         if (ui.macDockIcon != null) {
             getLog().info(String.format("Using Mac dock icon %s", ui.macDockIcon));
             Util.copyFileToDir(new File(ui.macDockIcon), getResourceSetsDirectory());
+        }
+    }
+
+    protected void writeRevalidatePolicy(PrintWriter writer) {
+        if (revalidatePolicy != null) {
+            writer.println(String.format("revalidate_policy = %s", revalidatePolicy));
         }
     }
 

@@ -44,6 +44,7 @@ public class MakeStub extends AbstractGetdownMojo {
     private File stubWorkDirectory;
 
     public void execute() throws MojoExecutionException {
+        validateConfiguration();
         getLog().debug("using work directory " + stubWorkDirectory);
         Util.makeDirectoryIfNecessary(stubWorkDirectory);
         try {
@@ -72,6 +73,7 @@ public class MakeStub extends AbstractGetdownMojo {
         try (PrintWriter writer = new PrintWriter(new File(stubWorkDirectory, "getdown.txt"))) {
             writer.println("# The URL from which the client is downloaded");
             writer.println(String.format("appbase = %s", appbase));
+            writeRevalidatePolicy(writer);
             writer.println();
             writeUIConfiguration(writer);
             writer.println();

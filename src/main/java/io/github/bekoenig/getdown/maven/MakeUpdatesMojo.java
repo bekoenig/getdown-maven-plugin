@@ -236,6 +236,8 @@ public class MakeUpdatesMojo extends AbstractGetdownMojo {
 
     public void execute() throws MojoExecutionException {
 
+        validateConfiguration();
+
         getLog().debug("using work directory " + workDirectory);
         getLog().debug("using library directory " + libPath);
 
@@ -339,6 +341,7 @@ public class MakeUpdatesMojo extends AbstractGetdownMojo {
             writer.println("# The URL from which the client is downloaded");
             writer.println(String.format("appbase = %s", appbase));
             writer.println(String.format("allow_offline = %s", allowOffline));
+            writeRevalidatePolicy(writer);
             writer.println();
             writeUIConfiguration(writer);
             writer.println();

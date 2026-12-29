@@ -115,6 +115,10 @@ public abstract class AbstractGetdownMojo extends AbstractMojo {
             }
             revalidatePolicy = normalized;
         }
+        if (maxConcurrentDownloads != null && maxConcurrentDownloads < 1) {
+            throw new MojoExecutionException("Invalid <maxConcurrentDownloads> '" + maxConcurrentDownloads
+                    + "'. The maximum number of concurrent downloads must be at least 1.");
+        }
     }
 
     protected void initSign() throws MojoExecutionException {
